@@ -999,63 +999,63 @@
       // Platform validation
       if (!selectedPlatforms.length) { showErr('Select at least one platform.'); return; }
 
-      // Build FormData using field-N names to match n8n form trigger
-      const fd = new FormData();
-      fd.append('field-0',  document.getElementById('f0').value.trim());
-      fd.append('field-1',  document.getElementById('f1').value);
-      fd.append('field-2',  document.getElementById('f2').value);
-      fd.append('field-3',  document.getElementById('f3').value);
-      fd.append('field-4',  document.getElementById('f4').value.trim());
-      fd.append('field-5',  buildPillarText());
-      fd.append('field-6',  JSON.stringify(selectedPlatforms));
-      fd.append('field-7',  buildFreqText());
-      fd.append('field-8',  document.getElementById('f8').value);
-      fd.append('field-9',  document.getElementById('f9').value);
-      fd.append('field-10', document.getElementById('f10').value);
-      fd.append('field-11', document.getElementById('f11').value.trim());
-      fd.append('field-12', document.getElementById('f12').value.trim());
-      fd.append('field-13', document.getElementById('f13').value);
-      fd.append('field-14', document.getElementById('f14').value.trim());
-      fd.append('field-15', document.getElementById('f15').value.trim());
-      fd.append('field-16', document.getElementById('f16').value.trim());
-      fd.append('field-17', document.getElementById('f17').value.trim());
-      fd.append('field-18', document.getElementById('f18').value);
-      fd.append('field-19', document.getElementById('f19').value.trim());
-      fd.append('field-20', document.getElementById('f20').value || '0');
-      fd.append('field-21', document.getElementById('f21').value.trim());
-      fd.append('field-22', document.getElementById('f22').value.trim());
-      fd.append('field-23', document.getElementById('f23').value.trim());
-      fd.append('field-24', document.getElementById('f24').value.trim());
-
-      const file = document.getElementById('f25');
-      if (file.files[0]) fd.append('field-25', file.files[0]);
-
-      // Show loading
+      // Show loading before navigating away
       document.getElementById('overlay').classList.add('show');
 
-      try {
-        const res = await fetch(N8N_URL, { method: 'POST', body: fd });
+      // Build a hidden native form and submit directly — avoids CORS entirely.
+      // The browser navigates to n8n's domain; n8n's form-waiting page handles
+      // the loading state and redirects to the spreadsheet when done.
+      const nf = document.createElement('form');
+      nf.method  = 'POST';
+      nf.action  = N8N_URL;
+      nf.enctype = 'multipart/form-data';
+      nf.style.display = 'none';
 
-        if (!res.ok) {
-          const txt = await res.text().catch(() => '');
-          throw new Error(`Server error ${res.status}: ${txt.slice(0, 120)}`);
-        }
+      const fieldValues = {
+        'field-0':  document.getElementById('f0').value.trim(),
+        'field-1':  document.getElementById('f1').value,
+        'field-2':  document.getElementById('f2').value,
+        'field-3':  document.getElementById('f3').value,
+        'field-4':  document.getElementById('f4').value.trim(),
+        'field-5':  buildPillarText(),
+        'field-6':  JSON.stringify(selectedPlatforms),
+        'field-7':  buildFreqText(),
+        'field-8':  document.getElementById('f8').value,
+        'field-9':  document.getElementById('f9').value,
+        'field-10': document.getElementById('f10').value,
+        'field-11': document.getElementById('f11').value.trim(),
+        'field-12': document.getElementById('f12').value.trim(),
+        'field-13': document.getElementById('f13').value,
+        'field-14': document.getElementById('f14').value.trim(),
+        'field-15': document.getElementById('f15').value.trim(),
+        'field-16': document.getElementById('f16').value.trim(),
+        'field-17': document.getElementById('f17').value.trim(),
+        'field-18': document.getElementById('f18').value,
+        'field-19': document.getElementById('f19').value.trim(),
+        'field-20': document.getElementById('f20').value || '0',
+        'field-21': document.getElementById('f21').value.trim(),
+        'field-22': document.getElementById('f22').value.trim(),
+        'field-23': document.getElementById('f23').value.trim(),
+        'field-24': document.getElementById('f24').value.trim(),
+      };
 
-        const data = await res.json();
+      Object.entries(fieldValues).forEach(([name, val]) => {
+        const inp = document.createElement('input');
+        inp.type  = 'hidden';
+        inp.name  = name;
+        inp.value = val;
+        nf.appendChild(inp);
+      });
 
-        if (data.formWaitingUrl) {
-          document.getElementById('overlay-text').textContent =
-            'Building your calendar — this takes about 30 seconds…';
-          window.location.href = data.formWaitingUrl;
-        } else {
-          throw new Error('Unexpected response from server.');
-        }
-
-      } catch (ex) {
-        document.getElementById('overlay').classList.remove('show');
-        showErr('Something went wrong: ' + ex.message +
-          ' — please try again or contact TBH Studio.');
+      // File upload: move the actual file input into the native form
+      const fileInput = document.getElementById('f25');
+      if (fileInput.files[0]) {
+        fileInput.name = 'field-25';
+        nf.appendChild(fileInput);
       }
+
+      document.body.appendChild(nf);
+      nf.submit();
     });
 
     // ─── INIT ─────────────────────────────────────────────────────────────────
