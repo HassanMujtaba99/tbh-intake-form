@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TBH Studio — Content Calendar Request</title>
+  <style>
+    :root {
+      --bg: #090909;
+      --surface: #111111;
+      --surface2: #1a1a1a;
+      --border: #252525;
+      --border-focus: #3a3a3a;
+      --text: #e2e2e2;
+      --text-muted: #6b6b6b;
+      --accent: #22c55e;
+      --accent-bg: rgba(34, 197, 94, 0.1);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --yellow: #eab308;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      padding: 48px 20px 100px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+
+    .wordmark {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #3a3a3a;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #f0f0f0;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ── Section cards ── */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    /* ── Fields ── */
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-row {
+      display: grid;
+      gap: 14px;
+    }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    label .req { color: var(--accent); }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+    }
+
+    input.invalid, select.invalid {
+      border-color: var(--red) !important;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+
+    select option { background: #1a1a1a; color: #e2e2e2; }
+
+    /* ── Content Pillars ── */
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 170px 72px 1fr 34px;
+      gap: 8px;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+
+    .pillar-row input[type="number"] {
+      padding-right: 24px;
+      text-align: center;
+    }
+
+    .pct-wrap {
+      position: relative;
+    }
+
+    .pct-wrap::after {
+      content: '%';
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    /* Pillar progress bar */
+    .pillar-meter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+
+    .meter-track {
+      flex: 1;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 2px;
+      background: var(--text-muted);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .meter-label {
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 38px;
+      text-align: right;
+      color: var(--text-muted);
+      transition: color 0.25s;
+    }
+
+    .pillar-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .pillar-hint.error {
+      color: var(--red);
+      display: block;
+    }
+
+    /* ── Platform chips ── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .chip {
+      padding: 7px 15px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .chip:hover { border-color: #404040; color: var(--text); }
+
+    .chip.on {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Platform Frequencies ── */
+    #freq-section {
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .freq-header {
+      display: grid;
+      grid-template-columns: 110px 1fr 76px;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .freq-col-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #3d3d3d;
+      padding: 0 4px;
+    }
+
+    .freq-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 76px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .freq-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      padding: 9px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .freq-total-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .freq-total-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .freq-total-note {
+      font-size: 11px;
+      color: #3d3d3d;
+    }
+
+    /* ── Buttons ── */
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+
+    .btn-add:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-remove {
+      width: 34px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-remove:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── Color inputs ── */
+    .color-row {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="color"] {
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      padding: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ── File drop ── */
+    .file-zone {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s;
+    }
+
+    .file-zone:hover { border-color: #404040; }
+
+    .file-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .file-zone-text { color: var(--text-muted); font-size: 13px; }
+    .file-zone-sub { font-size: 11px; color: #3d3d3d; margin-top: 4px; }
+    .file-zone-name { color: var(--accent); font-size: 13px; margin-top: 6px; }
+
+    /* ── Submit ── */
+    .submit-area { margin-top: 24px; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      color: #000;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: opacity 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .submit-btn:hover { opacity: 0.88; }
+    .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .form-error {
+      display: none;
+      background: var(--red-bg);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--red);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .form-error.show { display: block; }
+
+    /* ── Loading overlay ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .overlay.show { display: flex; }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 2.5px solid rgba(255,255,255,0.08);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .overlay-text { color: #aaa; font-size: 14px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 580px) {
+      body { padding: 28px 14px 80px; }
+      .section { padding: 22px 18px 20px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .pillar-row {
+        grid-template-columns: 1fr 68px 34px;
+        grid-template-rows: auto auto;
+      }
+      .pillar-row .pillar-bc {
+        grid-column: 1 / -1;
+      }
+      .freq-header { display: none; }
+      .freq-row { grid-template-columns: 90px 1fr 70px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="wordmark">TBH Studio</div>
+      <h1>Content Calendar Request</h1>
+      <p>Fill in your brand details to generate a fully structured content calendar</p>
+    </header>
+
+    <form id="form" novalidate>
+
+      <!-- ── 1. Client Details ── -->
+      <div class="section">
+        <div class="section-title">Client Details</div>
+
+        <div class="field field-row grid-2">
+          <div>
+            <label>Brand / Client Name <span class="req">*</span></label>
+            <input type="text" id="f0" placeholder="e.g. FreshBrew Coffee" required>
+          </div>
+          <div>
+            <label>Industry <span class="req">*</span></label>
+            <select id="f1" required>
+              <option value="">Select industry…</option>
+              <option>Coffee Shop / Cafe</option>
+              <option>Restaurant / Food</option>
+              <option>Fashion / Apparel</option>
+              <option>E-commerce</option>
+              <option>SaaS</option>
+              <option>B2B</option>
+              <option>Agency</option>
+              <option>Wellness</option>
+              <option>Real Estate</option>
+              <option>Education</option>
+              <option>Healthcare</option>
+              <option>Finance</option>
+              <option>Creator</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field field-row grid-2">
+          <div>
+            <label>Company Size <span class="req">*</span></label>
+            <select id="f2" required>
+              <option value="">Select size…</option>
+              <option>1–10 employees</option>
+              <option>SMB (11–200)</option>
+              <option>Mid-Market (201–1000)</option>
+              <option>Enterprise (1000+)</option>
+            </select>
+          </div>
+          <div>
+            <label>Country / Region <span class="req">*</span></label>
+            <select id="f3" required>
+              <option value="">Select region…</option>
+              <option>Pakistan</option>
+              <option>UAE / Gulf</option>
+              <option>Saudi Arabia</option>
+              <option>India</option>
+              <option>USA</option>
+              <option>UK</option>
+              <option>Global / International</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Website or Social Handle</label>
+          <input type="text" id="f4" placeholder="e.g. freshbrew.pk or @freshbrew">
+        </div>
+      </div>
+
+      <!-- ── 2. Content Pillars ── -->
+      <div class="section">
+        <div class="section-title">Content Pillars</div>
+
+        <div id="pillars-list"></div>
+
+        <div class="pillar-meter">
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-fill"></div>
+          </div>
+          <div class="meter-label" id="meter-label">0%</div>
+        </div>
+
+        <div class="pillar-hint" id="pillar-hint"></div>
+
+        <button type="button" class="btn-add" id="add-pillar-btn" onclick="addPillar()">
+          + Add Pillar
+        </button>
+      </div>
+
+      <!-- ── 3. Platforms & Frequencies ── -->
+      <div class="section">
+        <div class="section-title">Platforms &amp; Distribution</div>
+
+        <div class="field">
+          <label>Platforms <span class="req">*</span></label>
+          <div class="chips" id="platform-chips">
+            <div class="chip" data-p="Instagram" onclick="togglePlatform(this)">Instagram</div>
+            <div class="chip" data-p="TikTok" onclick="togglePlatform(this)">TikTok</div>
+            <div class="chip" data-p="LinkedIn" onclick="togglePlatform(this)">LinkedIn</div>
+            <div class="chip" data-p="Facebook" onclick="togglePlatform(this)">Facebook</div>
+            <div class="chip" data-p="YouTube" onclick="togglePlatform(this)">YouTube</div>
+            <div class="chip" data-p="Email" onclick="togglePlatform(this)">Email</div>
+            <div class="chip" data-p="Blog" onclick="togglePlatform(this)">Blog</div>
+          </div>
+        </div>
+
+        <div id="freq-section" style="display:none;">
+          <div class="freq-header">
+            <div class="freq-col-label">Platform</div>
+            <div class="freq-col-label">Schedule &amp; details</div>
+            <div class="freq-col-label" style="text-align:center;">Posts / mo</div>
+          </div>
+          <div id="freq-rows"></div>
+          <div class="freq-total-row">
+            <div class="freq-total-label">Total content pieces / month</div>
+            <input type="number" id="f20" min="1" value="0"
+              style="width:76px;text-align:center;"
+              title="Auto-calculated from above — you can also edit this directly">
+            <div class="freq-total-note">auto-calculated · editable</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 4. Brand Identity ── -->
+      <div class="section">
+        <div class="section-title">Brand Identity</div>
+
+        <div class="field">
+          <label>Brand Tone <span class="req">*</span></label>
+          <select id="f13" required>
+            <option value="">Select tone…</option>
+            <option>Playful</option>
+            <option>Professional</option>
+            <option>Inspirational</option>
+            <option>Direct</option>
+            <option>Minimal</option>
+            <option>Bold</option>
+            <option>Trendy</option>
+          </select>
+        </div>
+
+        <div class="field field-row grid-3">
+          <div>
+            <label>Primary Color</label>
+            <div class="color-row">
+              <input type="color" id="p8" value="#FF6B6B"
+                oninput="document.getElementById('f8').value=this.value">
+              <input type="text" id="f8" value="#FF6B6B" maxlength="7"
+                oninput="syncColor(this,'p8')">
+            </div>
+          </div>
+          <div>
+            <label>Secondary Color</label>
+            <div class="color-row">
+              <input type="color" id="p9" value="#FFFFFF"
+                oninput="document.getElementById('f9').value=this.value">
+              <input type="text" id="f9" value="#FFFFFF" maxlength="7"
+                oninput="syncColor(this,'p9')">
+            </div>
+          </div>
+          <div>
+            <label>Tertiary Color</label>
+            <div class="color-row">
+              <input type="color" id="p10" value="#000000"
+                oninput="document.getElementById('f10').value=this.value">
+              <input type="text" id="f10" value="#000000" maxlength="7"
+                oninput="syncColor(this,'p10')">
+            </div>
+          </div>
+        </div>
+
+        <div class="field field-row grid-2">
+          <div>
+            <label>Primary Font</label>
+            <input type="text" id="f11" placeholder="e.g. Montserrat">
+          </div>
+          <div>
+            <label>Secondary Font</label>
+            <input type="text" id="f12" placeholder="e.g. Open Sans">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Content Type Design Styles</label>
+          <textarea id="f14" rows="2"
+            placeholder="e.g. Reels: bright, animated text overlays, 1080×1920px&#10;Carousels: minimal, branded, 1080×1080px"></textarea>
+        </div>
+      </div>
+
+      <!-- ── 5. Content Planning ── -->
+      <div class="section">
+        <div class="section-title">Content Planning</div>
+
+        <div class="field field-row grid-2">
+          <div>
+            <label>Planning Month <span class="req">*</span></label>
+            <input type="text" id="f19" placeholder="e.g. August 2026" required>
+          </div>
+          <div>
+            <label>Planning Cadence <span class="req">*</span></label>
+            <select id="f18" required>
+              <option value="">Select…</option>
+              <option>Weekly</option>
+              <option>Bi-weekly</option>
+              <option>Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Top Topics <span class="req">*</span></label>
+          <input type="text" id="f15" required
+            placeholder="e.g. Coffee culture, Specialty brewing, Behind the scenes">
+        </div>
+
+        <div class="field field-row grid-2">
+          <div>
+            <label>Key Hashtags</label>
+            <input type="text" id="f16" placeholder="#hashtag1 #hashtag2">
+          </div>
+          <div>
+            <label>Branded Hashtags</label>
+            <input type="text" id="f17" placeholder="#YourBrand">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Campaigns or Launches This Month</label>
+          <textarea id="f21" rows="2"
+            placeholder="e.g. Independence Day promotion, New menu launch"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Key Messaging</label>
+          <textarea id="f22" rows="2"
+            placeholder="Core messages or taglines to reinforce this month"></textarea>
+        </div>
+      </div>
+
+      <!-- ── 6. Audience ── -->
+      <div class="section">
+        <div class="section-title">Audience &amp; Guidelines</div>
+
+        <div class="field">
+          <label>Target Audience</label>
+          <textarea id="f24" rows="2"
+            placeholder="e.g. Young professionals 22–35 in Karachi and Lahore who value artisan coffee"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Content Restrictions or Guidelines</label>
+          <textarea id="f23" rows="2"
+            placeholder="e.g. No alcohol, avoid political content, maintain halal-friendly tone"></textarea>
+        </div>
+      </div>
+
+      <!-- ── 7. Moodboard ── -->
+      <div class="section">
+        <div class="section-title">Moodboard</div>
+        <div class="field">
+          <div class="file-zone" id="file-zone">
+            <input type="file" id="f25" accept=".jpg,.jpeg,.png,.webp"
+              onchange="onFileChange(this)">
+            <div class="file-zone-text">Click to upload or drag &amp; drop</div>
+            <div class="file-zone-sub">JPG, PNG or WEBP — optional</div>
+            <div class="file-zone-name" id="file-name"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="submit-area">
+        <div class="form-error" id="form-error"></div>
+        <button type="submit" class="submit-btn">Generate My Content Calendar →</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="overlay" id="overlay">
+    <div class="spinner"></div>
+    <div class="overlay-text" id="overlay-text">Generating your content calendar…</div>
+  </div>
+
+  <script>
+    // ─── CONFIG ───────────────────────────────────────────────────────────────
+    const N8N_URL = 'https://n8n.hassanjeeem.com/form/e6f871f3-718f-492a-9f09-1fb3b02453a8';
+
+    const PILLAR_TYPES = [
+      'Awareness', 'Conversion', 'Engagement', 'Education',
+      'Brand Story', 'Community', 'Entertainment', 'Promotion', 'Other'
+    ];
+
+    // ─── CONTENT PILLARS ─────────────────────────────────────────────────────
+
+    let pillars = [];
+    let nextPillarId = 0;
+
+    function addPillar() {
+      const id = nextPillarId++;
+      pillars.push({ id, type: '', pct: '', note: '' });
+      renderPillars();
+      // Focus new row's select
+      requestAnimationFrame(() => {
+        const sel = document.getElementById('pt-' + id);
+        if (sel) sel.focus();
+      });
+    }
+
+    function removePillar(id) {
+      if (pillars.length <= 1) return; // keep at least one row
+      pillars = pillars.filter(p => p.id !== id);
+      renderPillars();
+    }
+
+    function onPillarChange(id, field, value) {
+      const p = pillars.find(x => x.id === id);
+      if (!p) return;
+      p[field] = value;
+      if (field === 'pct') updateMeter();
+    }
+
+    function renderPillars() {
+      const list = document.getElementById('pillars-list');
+      list.innerHTML = '';
+
+      pillars.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'pillar-row';
+        div.innerHTML = `
+          <select id="pt-${p.id}" onchange="onPillarChange(${p.id},'type',this.value)">
+            <option value="">Pillar type…</option>
+            ${PILLAR_TYPES.map(t =>
+              `<option value="${t}"${p.type === t ? ' selected' : ''}>${t}</option>`
+            ).join('')}
+          </select>
+          <div class="pct-wrap">
+            <input type="number" id="pp-${p.id}" min="0" max="100" value="${p.pct}"
+              placeholder="0"
+              oninput="onPillarChange(${p.id},'pct',this.value)">
+          </div>
+          <input type="text" id="pb-${p.id}" class="pillar-bc" value="${p.note}"
+            placeholder="e.g. Brand story, trends, tutorials…"
+            oninput="onPillarChange(${p.id},'note',this.value)">
+          <button type="button" class="btn-remove"
+            onclick="removePillar(${p.id})" title="Remove">×</button>
+        `;
+        list.appendChild(div);
+      });
+
+      updateMeter();
+    }
+
+    function updateMeter() {
+      const total = pillars.reduce((s, p) => s + (parseFloat(p.pct) || 0), 0);
+      const fill  = document.getElementById('meter-fill');
+      const lbl   = document.getElementById('meter-label');
+      const hint  = document.getElementById('pillar-hint');
+
+      lbl.textContent = total + '%';
+      fill.style.width = Math.min(total, 100) + '%';
+
+      if (total === 100) {
+        fill.style.background = 'var(--accent)';
+        lbl.style.color = 'var(--accent)';
+        hint.className = 'pillar-hint';
+        hint.textContent = '';
+      } else if (total > 100) {
+        fill.style.background = 'var(--red)';
+        lbl.style.color = 'var(--red)';
+        hint.className = 'pillar-hint error';
+        hint.textContent = 'Total exceeds 100% — reduce one or more pillars.';
+      } else {
+        fill.style.background = total >= 70 ? 'var(--yellow)' : 'var(--text-muted)';
+        lbl.style.color = 'var(--text-muted)';
+        hint.className = 'pillar-hint';
+        hint.textContent = '';
+      }
+    }
+
+    function getPillarTotal() {
+      return pillars.reduce((s, p) => s + (parseFloat(p.pct) || 0), 0);
+    }
+
+    function buildPillarText() {
+      return pillars
+        .filter(p => p.type || p.pct)
+        .map(p => {
+          let s = p.type || 'Pillar';
+          if (p.pct) s += ` (${p.pct}%)`;
+          if (p.note) s += ` | ${p.note}`;
+          return s;
+        })
+        .join('\n');
+    }
+
+    // ─── PLATFORMS & FREQUENCIES ─────────────────────────────────────────────
+
+    let selectedPlatforms = [];
+    let freqMap = {}; // platform -> { schedule: '', posts: '' }
+    let totalManual = false;
+
+    function togglePlatform(el) {
+      const p = el.dataset.p;
+      if (el.classList.contains('on')) {
+        el.classList.remove('on');
+        selectedPlatforms = selectedPlatforms.filter(x => x !== p);
+        delete freqMap[p];
+      } else {
+        el.classList.add('on');
+        selectedPlatforms.push(p);
+        freqMap[p] = freqMap[p] || { schedule: '', posts: '' };
+      }
+      renderFreq();
+    }
+
+    function renderFreq() {
+      const section = document.getElementById('freq-section');
+      if (!selectedPlatforms.length) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+
+      const rows = document.getElementById('freq-rows');
+      rows.innerHTML = '';
+
+      selectedPlatforms.forEach(p => {
+        const d = freqMap[p];
+        const row = document.createElement('div');
+        row.className = 'freq-row';
+        row.innerHTML = `
+          <div class="freq-label">${p}</div>
+          <input type="text" value="${d.schedule}"
+            placeholder="e.g. 3×/week at 9 am — Reels &amp; Carousels"
+            oninput="freqMap['${p}'].schedule=this.value">
+          <input type="number" min="0" value="${d.posts}"
+            placeholder="0" style="text-align:center"
+            oninput="freqMap['${p}'].posts=this.value; recalcTotal()">
+        `;
+        rows.appendChild(row);
+      });
+
+      recalcTotal();
+    }
+
+    function recalcTotal() {
+      if (totalManual) return;
+      const sum = selectedPlatforms.reduce(
+        (s, p) => s + (parseInt(freqMap[p]?.posts) || 0), 0
+      );
+      document.getElementById('f20').value = sum || '';
+    }
+
+    // Let user override total, but reset if they clear it
+    document.addEventListener('DOMContentLoaded', () => {
+      const t = document.getElementById('f20');
+      t.addEventListener('input', () => { totalManual = true; });
+      t.addEventListener('blur',  () => {
+        if (!t.value.trim()) { totalManual = false; recalcTotal(); }
+      });
+    });
+
+    function buildFreqText() {
+      return selectedPlatforms
+        .map(p => `${p}: ${freqMap[p]?.schedule || '—'}`)
+        .join('\n');
+    }
+
+    // ─── COLOR SYNC ──────────────────────────────────────────────────────────
+
+    function syncColor(textInput, pickerId) {
+      const v = textInput.value;
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        document.getElementById(pickerId).value = v;
+      }
+    }
+
+    // ─── FILE ────────────────────────────────────────────────────────────────
+
+    function onFileChange(input) {
+      document.getElementById('file-name').textContent =
+        input.files[0] ? '✓ ' + input.files[0].name : '';
+    }
+
+    // ─── FORM SUBMIT ─────────────────────────────────────────────────────────
+
+    document.getElementById('form').addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const err = document.getElementById('form-error');
+      err.className = 'form-error';
+
+      const showErr = msg => {
+        err.textContent = msg;
+        err.className = 'form-error show';
+        err.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+
+      // Required field check
+      const requiredIds = ['f0','f1','f2','f3','f13','f15','f18','f19'];
+      for (const id of requiredIds) {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          el.classList.add('invalid');
+          el.addEventListener('input', () => el.classList.remove('invalid'), { once: true });
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showErr('Please fill in all required fields (marked with *).');
+          return;
+        }
+      }
+
+      // Pillar validation
+      if (!pillars.length) { showErr('Add at least one content pillar.'); return; }
+      const ptotal = getPillarTotal();
+      if (ptotal !== 100) {
+        showErr(`Content pillar percentages must equal 100%. Current total: ${ptotal}%.`);
+        document.getElementById('meter-label').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // Platform validation
+      if (!selectedPlatforms.length) { showErr('Select at least one platform.'); return; }
+
+      // Build FormData using field-N names to match n8n form trigger
+      const fd = new FormData();
+      fd.append('field-0',  document.getElementById('f0').value.trim());
+      fd.append('field-1',  document.getElementById('f1').value);
+      fd.append('field-2',  document.getElementById('f2').value);
+      fd.append('field-3',  document.getElementById('f3').value);
+      fd.append('field-4',  document.getElementById('f4').value.trim());
+      fd.append('field-5',  buildPillarText());
+      fd.append('field-6',  JSON.stringify(selectedPlatforms));
+      fd.append('field-7',  buildFreqText());
+      fd.append('field-8',  document.getElementById('f8').value);
+      fd.append('field-9',  document.getElementById('f9').value);
+      fd.append('field-10', document.getElementById('f10').value);
+      fd.append('field-11', document.getElementById('f11').value.trim());
+      fd.append('field-12', document.getElementById('f12').value.trim());
+      fd.append('field-13', document.getElementById('f13').value);
+      fd.append('field-14', document.getElementById('f14').value.trim());
+      fd.append('field-15', document.getElementById('f15').value.trim());
+      fd.append('field-16', document.getElementById('f16').value.trim());
+      fd.append('field-17', document.getElementById('f17').value.trim());
+      fd.append('field-18', document.getElementById('f18').value);
+      fd.append('field-19', document.getElementById('f19').value.trim());
+      fd.append('field-20', document.getElementById('f20').value || '0');
+      fd.append('field-21', document.getElementById('f21').value.trim());
+      fd.append('field-22', document.getElementById('f22').value.trim());
+      fd.append('field-23', document.getElementById('f23').value.trim());
+      fd.append('field-24', document.getElementById('f24').value.trim());
+
+      const file = document.getElementById('f25');
+      if (file.files[0]) fd.append('field-25', file.files[0]);
+
+      // Show loading
+      document.getElementById('overlay').classList.add('show');
+
+      try {
+        const res = await fetch(N8N_URL, { method: 'POST', body: fd });
+
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(`Server error ${res.status}: ${txt.slice(0, 120)}`);
+        }
+
+        const data = await res.json();
+
+        if (data.formWaitingUrl) {
+          document.getElementById('overlay-text').textContent =
+            'Building your calendar — this takes about 30 seconds…';
+          window.location.href = data.formWaitingUrl;
+        } else {
+          throw new Error('Unexpected response from server.');
+        }
+
+      } catch (ex) {
+        document.getElementById('overlay').classList.remove('show');
+        showErr('Something went wrong: ' + ex.message +
+          ' — please try again or contact TBH Studio.');
+      }
+    });
+
+    // ─── INIT ─────────────────────────────────────────────────────────────────
+    addPillar();
+    addPillar();
+  </script>
+</body>
+</html>
