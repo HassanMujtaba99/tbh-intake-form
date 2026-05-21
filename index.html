@@ -618,6 +618,20 @@
           </select>
         </div>
 
+        <div class="field">
+          <label>Caption Language <span class="req">*</span></label>
+          <select id="fCapLang" required>
+            <option value="">Auto-detect from region…</option>
+            <option value="Write captions in English.">English</option>
+            <option value="Write captions in Roman Urdu (Urdu in English letters) naturally mixed with English — exactly how Pakistani brands write on Instagram/TikTok. Use local colloquial expressions. NOT formal Urdu.">Roman Urdu (Pakistani brands)</option>
+            <option value="Write captions in Hinglish (Hindi/Urdu mixed with English in Roman script) — as Indian social media brands communicate.">Hinglish (Indian brands)</option>
+            <option value="Write captions in a natural mix of Roman Arabic (Gulf dialect) and English — as Gulf social media brands communicate.">Roman Arabic / Gulf</option>
+            <option value="Write captions in Arabic.">Arabic (Formal)</option>
+            <option value="Write captions in French.">French</option>
+            <option value="Write captions in Spanish.">Spanish</option>
+          </select>
+        </div>
+
         <div class="field field-row grid-3">
           <div>
             <label>Primary Color</label>
@@ -764,7 +778,7 @@
 
   <script>
     // ─── CONFIG ───────────────────────────────────────────────────────────────
-    const N8N_URL = 'https://n8n.hassanjeeem.com/form/e6f871f3-718f-492a-9f09-1fb3b02453a8';
+    const N8N_URL = 'https://n8n.srv1597562.hstgr.cloud/form/ddd7f5cf-3cba-4b8c-a6f3-2145ac6f07fb';
 
     const PILLAR_TYPES = [
       'Awareness', 'Conversion', 'Engagement', 'Education',
@@ -1026,6 +1040,7 @@
         'field-11': document.getElementById('f11').value.trim(),
         'field-12': document.getElementById('f12').value.trim(),
         'field-13': document.getElementById('f13').value,
+        'Caption Language': document.getElementById('fCapLang').value,
         'field-14': document.getElementById('f14').value.trim(),
         'field-15': document.getElementById('f15').value.trim(),
         'field-16': document.getElementById('f16').value.trim(),
